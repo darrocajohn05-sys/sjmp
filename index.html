@@ -278,91 +278,138 @@ Submit Registration
 
 <script>
 
-const form=document.getElementById("registrationForm");
+const form = document.getElementById("registrationForm");
 
-form.addEventListener("submit",function(e){
+form.addEventListener("submit", function(e){
 
-e.preventDefault();
+    e.preventDefault();
 
-const file=document.getElementById("receipt").files[0];
+    const file = document.getElementById("receipt").files[0];
 
-if(file){
+    if(file){
 
-const reader=new FileReader();
+        const reader = new FileReader();
 
-reader.onload=function(){
+        reader.onload = function(){
 
-saveRegistration(reader.result);
+            saveRegistration(reader.result);
 
-}
+        }
 
-reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
 
-}else{
+    }else{
 
-saveRegistration("");
+        saveRegistration("");
 
-}
+    }
 
 });
 
 function saveRegistration(receipt){
 
-let registrations=
+    let registrations = JSON.parse(localStorage.getItem("registrations")) || [];
 
-JSON.parse(localStorage.getItem("registrations"))||[];
+    const fullname = document.getElementById("fullname").value.trim();
+    const age = document.getElementById("age").value;
+    const zone = document.getElementById("zone").value.trim();
+    const gkk = document.getElementById("gkk").value.trim();
+    const contact = document.getElementById("contact").value.trim();
+    const guardian = document.getElementById("guardian").value.trim();
+    const guardianContact = document.getElementById("guardianContact").value.trim();
+    const food = document.querySelector('input[name="food"]:checked').value;
+    const otherFood = document.getElementById("otherFood").value.trim();
+    const allergies = document.getElementById("allergies").value.trim();
+    const shirt = document.getElementById("shirt").value;
+    const workshop = document.getElementById("workshop").value;
 
-const food=document.querySelector('input[name="food"]:checked').value;
+    // ============================
+    // CHECK DUPLICATE FULL NAME
+    // ============================
 
-registrations.push({
+    const duplicate = registrations.some(r =>
+        r.fullname.toLowerCase() === fullname.toLowerCase()
+    );
 
-fullname:document.getElementById("fullname").value,
+    if(duplicate){
+        alert("This participant is already registered.");
+        return;
+    }
 
-age:document.getElementById("age").value,
+    // ============================
+    // WORKSHOP LIMIT (25)
+    // ============================
 
-zone:document.getElementById("zone").value,
+    const workshopCount = registrations.filter(r =>
+        r.workshop === workshop
+    ).length;
 
-gkk:document.getElementById("gkk").value,
+    if(workshopCount >= 25){
 
-contact:document.getElementById("contact").value,
+        alert(workshop + " is already FULL.\nMaximum of 25 participants only.");
 
-guardian:document.getElementById("guardian").value,
+        return;
 
-guardianContact:document.getElementById("guardianContact").value,
+    }
 
-food:food,
+    // ============================
+    // SAME ZONE + GKK LIMIT (2)
+    // ============================
 
-otherFood:document.getElementById("otherFood").value,
+    const zoneGkkCount = registrations.filter(r =>
 
-allergies:document.getElementById("allergies").value,
+        r.zone.toLowerCase() === zone.toLowerCase() &&
+        r.gkk.toLowerCase() === gkk.toLowerCase()
 
-shirt:document.getElementById("shirt").value,
+    ).length;
 
-workshop:document.getElementById("workshop").value,
+    if(zoneGkkCount >= 2){
 
-receipt:receipt,
+        alert("Only 2 participants are allowed from " + zone + " / " + gkk);
 
-date:new Date().toLocaleString()
+        return;
 
-});
+    }
 
-localStorage.setItem(
+    // ============================
+    // SAVE REGISTRATION
+    // ============================
 
-"registrations",
+    registrations.push({
 
-JSON.stringify(registrations)
+        fullname: fullname,
+        age: age,
+        zone: zone,
+        gkk: gkk,
+        contact: contact,
+        guardian: guardian,
+        guardianContact: guardianContact,
+        food: food,
+        otherFood: otherFood,
+        allergies: allergies,
+        shirt: shirt,
+        workshop: workshop,
+        receipt: receipt,
+        date: new Date().toLocaleString()
 
-);
+    });
 
-alert("Registration Successful!");
+    localStorage.setItem(
 
-form.reset();
+        "registrations",
 
-window.location.href="admin.html";
+        JSON.stringify(registrations)
+
+    );
+
+    alert("Registration Successful!");
+
+    form.reset();
+
+    window.location.href = "admin.html";
 
 }
 
 </script>
-
 </body>
 </html>
